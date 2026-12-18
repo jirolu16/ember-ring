@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember Ring — card duels on a rotating rune ring</title>
+<meta name="description" content="Ember Ring: 144 cards, 24 rivals, 5 modes. Duel on a ring of runes that turns every round. Plays offline, keyboard and mouse.">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <canvas id="bg" width="1280" height="720"></canvas>
+
+    <!-- TITLE -->
+    <section id="screen-title" class="screen">
+      <div class="title-ring"></div>
+      <h1 class="game-title">EMBER RING</h1>
+      <p class="game-sub">Card duels on a ring of runes — and every round, <b>the ring turns</b>.</p>
+      <div class="stats-strip">
+        <span><b>144</b> cards</span><span>·</span><span><b>24</b> rivals</span><span>·</span>
+        <span><b>5</b> modes</span><span>·</span><span><b>14</b> keywords</span><span>·</span>
+        <span><b>12</b> puzzles</span><span>·</span><span><b>6</b> elements</span>
+      </div>
+      <div class="mode-grid" id="mode-grid"></div>
+      <div class="title-foot">
+        <button class="btn ghost" id="btn-codex">📖 Codex — all 144 cards</button>
+        <button class="btn ghost" id="btn-help">❔ How to play</button>
+        <button class="btn ghost" id="btn-mute">🔊 Sound on</button>
+        <span class="progress-note" id="progress-note"></span>
+      </div>
+    </section>
+
+    <!-- CAMPAIGN -->
+    <section id="screen-campaign" class="screen">
+      <div class="list-head"><h2>⚔ Campaign — the Burning Ladder</h2>
+        <button class="btn ghost" data-back>← Menu</button></div>
+      <p class="list-sub">Beat each rival to unlock the next. Their decks, life and cunning grow as you climb.</p>
+      <div class="rival-grid" id="rival-grid"></div>
+    </section>
+
+    <!-- PUZZLES -->
+    <section id="screen-puzzles" class="screen">
+      <div class="list-head"><h2>🧩 Puzzles — lethal in one</h2>
+        <button class="btn ghost" data-back>← Menu</button></div>
+      <p class="list-sub">Twelve boards, one turn each. Find the exact lethal line.</p>
+      <div class="puzzle-grid" id="puzzle-grid"></div>
+    </section>
+
+    <!-- CODEX -->
+    <section id="screen-codex" class="screen">
+      <div class="list-head"><h2>📖 Codex — 144 cards</h2>
+        <button class="btn ghost" data-back>← Menu</button></div>
+      <div class="codex-filters" id="codex-filters"></div>
+      <div id="codex-grid"></div>
+    </section>
+
+    <!-- DRAFT -->
+    <section id="screen-draft" class="screen">
+      <div class="list-head"><h2 id="draft-title">🃏 Draft — pick 1 of 3</h2>
+        <button class="btn ghost" data-back>← Menu</button></div>
+      <p class="list-sub" id="draft-sub">Build a 15-card deck, doubled to 30. Then duel the Draft Warden.</p>
+      <div class="draft-picks" id="draft-picks"></div>
+      <div id="draft-deck"></div>
+    </section>
+
+    <!-- DUEL -->
+    <section id="screen-duel" class="screen">
+      <div id="rival-plate" class="plate"></div>
+      <div id="foe-hand"></div>
+      <div id="top-right">
+        <span id="round-badge">Round 1</span>
+        <button class="btn ghost small" id="btn-duel-help">❔</button>
+        <button class="btn ghost small" id="btn-duel-mute">🔊</button>
+        <button class="btn ghost small" id="btn-quit">✕ Menu</button>
+      </div>
+      <div id="ring-wrap">
+        <div id="ring-disc"></div>
+        <div id="ring-center">
+          <div class="turn-arrow">⟳</div>
+          <div class="turn-label" id="turn-label">YOUR TURN</div>
+          <div class="turn-sub" id="turn-sub">ring turns each round</div>
+        </div>
+        <div id="slots"></div>
+        <div id="board"></div>
+      </div>
+      <div id="log-panel" class="plate"><h3>⚔ COMBAT LOG</h3><div id="combat-log"></div></div>
+      <div id="side-panel">
+        <div id="your-plate" class="plate"></div>
+        <div class="plate">
+          <div id="energy-row"><span class="energy-label">⚡ Energy</span><div class="pips" id="energy-pips"></div></div>
+          <div id="hint" style="margin-top:9px"></div>
+        </div>
+        <button class="btn primary" id="end-turn">End Turn ⏎</button>
+        <div class="keys-note">Keys: <b>1–9</b> pick a hand card · <b>Q W E R T Y U I</b> ring slots ·
+          <b>Space</b> end turn · <b>Esc</b> deselect · <b>M</b> mute. Click a glowing card on the ring to attack.</div>
+      </div>
+      <div id="hand"></div>
+      <div id="banner"></div>
+    </section>
+
+    <!-- RESULT -->
+    <div id="overlay-result" class="overlay">
+      <div class="panel">
+        <h2 id="result-title">VICTORY!</h2>
+        <p id="result-text"></p>
+        <div class="row" id="result-buttons"></div>
+      </div>
+    </div>
+
+    <!-- HELP -->
+    <div id="overlay-help" class="overlay">
+      <div class="panel plate" style="text-align:left">
+        <h2 style="font-size:44px">How to play</h2>
+        <div class="help-body">
+          <ul>
+            <li><b>The ring:</b> 8 slots in a circle, each carved with an element rune (☀ Ember, ❄ Frost, ♣ Thorn, ★ Star, ☾ Void, ⚡ Storm).</li>
+            <li><b>Play:</b> click a glowing hand card, then a glowing empty slot. Energy ⚡ refills and grows by 1 each of your turns (max 10).</li>
+            <li><b>Attunement:</b> a card on its own rune gains <b>+1/+1</b>. <b>Bond:</b> each neighbouring ally gives <b>+1 attack</b>.</li>
+            <li><b>Attack:</b> click your ready (green-glowing) card. It strikes the slot directly across the ring — the enemy card there, or the rival's life if that lane is open. Defenders strike back.</li>
+            <li><b>⟳ The ring turns:</b> after both duelists act, every card shifts one slot clockwise. Runes, bonds and lanes all change — plan for where cards will land!</li>
+            <li><b>Keywords:</b> Shield, Venom, Splash, Draw, Freeze, Heal, Pierce, Grow, Echo, Guard, Rush, Drain, Thorns, Spark — hover any card to read it.</li>
+            <li><b>Win</b> by reducing the rival to 0 life. Empty deck? Fatigue bites harder every draw.</li>
+          </ul>
+        </div>
+        <div class="row"><button class="btn primary" id="btn-help-close">Back to the ring</button></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script type="module" src="./src/app.js"></script>
+</body>
+</html>
